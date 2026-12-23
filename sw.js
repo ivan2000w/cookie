@@ -1,7 +1,7 @@
 // Prefer the current site. Cache only a verified game response, never
 // a redirect, a sign-in page or a request containing a query string.
 const prefix='cookie-game-'+self.location.pathname+'-'
-const version=prefix+'df0242750dfb72'
+const version=prefix+'c7b6dfc7da06d5'
 const icons=['./icon.png','./app.webmanifest'].map(path=>new URL(path,self.location).href)
 const key=new URL('./',self.location).href
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
