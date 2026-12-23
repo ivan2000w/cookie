@@ -3,53 +3,152 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaea">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob:; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="./icon.png">
-<title>Cookie on your Home Screen</title>
+<title>Cookie’s photo widget</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:480px;padding:max(29px,env(safe-area-inset-top)) 23px max(32px,env(safe-area-inset-bottom));background:#fffaea;color:#543525;font:16px/1.45 system-ui}
-img{display:block;width:151px;border-radius:33px;box-shadow:0 4px 16px #41290935;margin:12px auto 24px}
-h1{font:700 29px/1.1 Georgia;text-align:center;letter-spacing:-.6px}
+body{margin:0 auto;max-width:474px;padding:max(22px,env(safe-area-inset-top)) 22px max(32px,env(safe-area-inset-bottom));background:#fffaea;color:#543525;font:16px/1.45 system-ui}
+canvas{display:block;width:164px;height:164px;border-radius:34px;box-shadow:0 4px 16px #41290935;margin:18px auto 12px}
+h1{font:700 28px/1.1 Georgia;text-align:center;letter-spacing:-.6px;margin:18px 0 8px}
+h2{font:700 22px Georgia;margin:24px 0 0}
 a{color:#456238;font-weight:650}
-ol{padding-left:24px}
+ol{padding-left:22px;margin:8px 0}
 li{padding:4px 0 6px 5px}
 li::marker{color:#7b4b2d;font-weight:700}
-#download,button{width:100%;display:block;padding:13px 10px;text-align:center;text-decoration:none;border-radius:17px;font:650 16px system-ui}
-#download{color:white;background:#466838}
-button{border:0;background:#eee4cb;color:#4c3725}
+[hidden]{display:none!important}
+#download,button,.picker{width:100%;display:block;padding:13px 10px;text-align:center;text-decoration:none;border-radius:17px;font:650 16px system-ui;cursor:pointer}
+#download{color:white;background:#466838;margin-top:10px}
+#download[aria-disabled=true]{opacity:.65;pointer-events:none}
+button,.picker{border:0;background:#eee4cb;color:#4c3725}
+.picker{position:relative}
+.picker:focus-within{outline:3px solid #486732}
+#photo{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 summary{font-weight:600;cursor:pointer}
-details,footer{margin-top:23px}
-footer{font-size:14px;color:#6c594a}
+details,footer{margin-top:19px}
+footer,#note,#status,#frame{font-size:14px;color:#6c594a}
+#status,#intro,#frame{text-align:center;margin:8px 0 14px}
+#reset{background:none;text-decoration:underline;font-size:14px}
+#frame input{width:100%;accent-color:#486732;height:28px}
+textarea{width:100%;font-size:16px}
 </style>
-<a href="./">Visit Cookie</a>
-<img src="./morning.jpg" width="151" height="151" alt="Cookie nibbling parsley in the meadow">
-<h1>Cookie on your Home Screen</h1>
-<p>For the simplest setup, open <a href="./">Cookie</a> in Safari and choose <b>Share → Add to Home Screen</b>. Turn on <b>Open as Web App</b> and tap <b>Add</b>.</p>
-<h2>Optional photo widget</h2>
+<a href="./#free-widget">‹ Home Screen setup</a>
+<h1>Cookie’s photo widget</h1>
+<p id="intro">Tap Cookie’s picture to play. This widget uses the free <a href="https://apps.apple.com/app/id1405459188">Scriptable</a> app.</p>
+<canvas width="640" height="640" aria-label="Widget preview"></canvas>
+<p id="status" role="status">Cookie’s four game portraits change with the time of day.</p>
+<div id="frame" hidden>
+ <label>Zoom<input id="zoom" type="range" min="1" max="3" step=".01" value="1"></label>
+ <label id="horizontal">Left to right<input id="x" type="range" min="0" max="100" value="50"></label>
+ <label id="vertical">Top to bottom<input id="y" type="range" min="0" max="100" value="50"></label>
+</div>
+<label class="picker"><span id="pickText">Choose your own photo</span><input type="file" id="photo" accept="image/*"></label>
+<button id="reset" hidden>Use game portraits instead</button>
+<a id="download" href="./Cookie.scriptable" download="Cookie.scriptable">Download Cookie widget</a>
+<p id="note">Your browser puts your chosen photo in the widget file without uploading it to this site. Only share that file if you want to share the picture.</p>
+<h2>Add it to your iPhone</h2>
 <ol>
 <li>Install <a href="https://apps.apple.com/app/id1405459188">Scriptable</a> and open it once.</li>
-<li>Download the widget below. Open <b>Cookie.scriptable</b> from Downloads in Scriptable and add the script.</li>
-<li>Touch and hold the Home Screen. Select <b>Edit → Add Widget → Scriptable</b> and choose the small square.</li>
-<li>Hold the widget, tap <b>Edit Widget</b> and select <b>Cookie</b> under Script.</li>
+<li>Open <b id="filename">Cookie.scriptable</b> from Safari’s downloads in Scriptable. Add the script.</li>
+<li>Hold the Home Screen, tap <b>Edit → Add Widget → Scriptable</b> and add the small square.</li>
+<li>Hold the widget, tap <b>Edit Widget → Script</b> and choose <b class="name">Cookie</b>. Leave the tap action on its default setting.</li>
 </ol>
-<a id="download" href="./Cookie.scriptable" download="Cookie.scriptable">Download Cookie widget</a>
 <details><summary>Having trouble importing?</summary>
-<p>Copy the script below. In Scriptable, tap +, paste, name the script Cookie and tap Done.</p>
+<p>Copy the script below. In Scriptable, tap +, paste, name the script <b class="name">Cookie</b> and tap Done.</p>
 <button id="copy" disabled>Loading script…</button>
+<textarea rows="4" aria-label="Widget script" readonly hidden></textarea>
 </details>
-<footer>Cookie’s picture changes with the time of day when iOS refreshes the widget. Tap it to open the game in your browser. Safari and the Home Screen app may keep separate saves. Use the same one for each visit.</footer>
+<footer>Apple’s Photos widget opens Photos. Add a Scriptable widget for tap-to-play. Your browser and Home Screen web app may keep separate saves.</footer>
 <script>
-const button=document.querySelector('#copy')
-fetch('./Cookie.scriptable').then(r=>r.json()).then(({script})=>{
- button.textContent='Copy widget script'
- button.disabled=false
- button.onclick=async()=>{
-  try{await navigator.clipboard.writeText(script);button.textContent='Copied'}
-  catch{
-   const area=document.createElement('textarea')
-   area.value=script;button.replaceWith(area);area.focus();area.select()
-  }
- }
-}).catch(()=>button.textContent='Reconnect and reload to copy')
+const $=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const download=$('download'),copy=$('copy'),area=document.querySelector('textarea')
+const fallback=$('status').textContent
+const playURL="https://ivan2000w.github.io/cookie/#play"
+let selected=null,generated='',standard='',custom='',request=0
+const portrait=new Image()
+portrait.onload=()=>{if(!selected)draw(portrait)}
+const hour=new Date().getHours()
+portrait.src='./'+(hour<6||hour>=22?'dream':hour<11?'morning':hour<15?'loaf':'flower')+'.jpg'
+function draw(image){
+ const width=image.naturalWidth,height=image.naturalHeight
+ const size=Math.min(width,height)/(image===portrait?1:Number($('zoom').value))
+ const x=(width-size)*Number($('x').value)/100
+ const y=(height-size)*Number($('y').value)/100
+ $('horizontal').hidden=width<=size
+ $('vertical').hidden=height<=size
+ ctx.fillStyle='#fffaea'
+ ctx.fillRect(0,0,640,640)
+ ctx.drawImage(image,x,y,size,size,0,0,640,640)
+}
+function setCopy(){
+ area.hidden=true
+ area.value=''
+ copy.disabled=!(selected?custom:standard)
+ copy.textContent=copy.disabled?'Copy unavailable':'Copy widget script'
+}
+function build(){
+ if(generated)URL.revokeObjectURL(generated)
+ generated=''; custom=''
+ const name=selected?'Cookie Photo':'Cookie'
+ if(selected){
+  draw(selected)
+  // Only embed the re-encoded square. The original file and its metadata stay out.
+  const data=canvas.toDataURL('image/jpeg',.92).split(',')[1]
+  custom=[
+   'const card = new ListWidget()',
+   'card.backgroundImage = Image.fromData(Data.fromBase64String('+JSON.stringify(data)+'))',
+   'card.url = '+JSON.stringify(playURL),
+   'Script.setWidget(card)',
+   'if (!config.runsInWidget) await card.presentSmall()',
+   'Script.complete()'
+  ].join('\n')
+  const file={name,icon:{glyph:'heart',color:'orange'},always_run_in_app:false,share_sheet_inputs:[],script:custom}
+  generated=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/octet-stream'}))
+ }else if(portrait.naturalWidth)draw(portrait)
+ download.href=generated||'./Cookie.scriptable'
+ download.removeAttribute('aria-disabled')
+ download.download=$('filename').textContent=name+'.scriptable'
+ download.textContent=selected?'Download photo widget':'Download Cookie widget'
+ document.querySelectorAll('.name').forEach(e=>e.textContent=name)
+ $('frame').hidden=$('reset').hidden=!selected
+ $('pickText').textContent=selected?'Choose another photo':'Choose your own photo'
+ $('status').textContent=selected?'Your widget will show this picture all day.':fallback
+ setCopy()
+}
+$('photo').onchange=async()=>{
+ const file=$('photo').files[0]
+ if(!file)return
+ const current=++request
+ const url=URL.createObjectURL(file)
+ $('photo').value=''
+ download.removeAttribute('href')
+ download.setAttribute('aria-disabled','true')
+ $('status').textContent='Preparing your picture…'
+ try{
+  const img=new Image()
+  img.src=url
+  await img.decode()
+  if(current!==request)return
+  selected=img
+  $('zoom').value=1
+  $('x').value=$('y').value=50
+  build()
+ }catch{
+  if(current!==request)return
+  selected=null
+  build()
+  $('status').textContent='This picture couldn’t be opened. Try a JPEG or PNG. The game portraits are selected.'
+ }finally{URL.revokeObjectURL(url)}
+}
+$('reset').onclick=()=>{request++;selected=null;build()}
+$('frame').oninput=()=>{if(selected)draw(selected)}
+$('frame').onchange=()=>{if(selected)build()}
+fetch('./Cookie.scriptable').then(r=>r.json()).then(file=>{standard=file.script;setCopy()}).catch(setCopy)
+copy.onclick=async()=>{
+ const script=selected?custom:standard
+ try{await navigator.clipboard.writeText(script);copy.textContent='Copied! Paste in Scriptable'}
+ catch{area.value=script;area.hidden=false;area.focus();area.select();area.setSelectionRange(0,script.length)}
+}
 </script>
 </html>
