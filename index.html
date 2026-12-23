@@ -4477,6 +4477,15 @@ three/build/three.module.js:
 #installGuide textarea{display:block;width:100%;font:400 16px var(--font);border-radius:9px;border:1px solid #b69771;padding:8px;margin-top:8px;user-select:text;-webkit-user-select:text}
 #installGuide a.primary{display:flex;align-items:center;justify-content:center;text-decoration:none;color:white}
 #installGuide .plain{display:block;width:100%;margin-top:6px;min-height:44px}
+#installGuide .steps{list-style:none;padding:0;counter-reset:step}
+#installGuide .steps li{counter-increment:step;display:grid;grid-template-columns:30px 1fr;gap:10px;padding:0;align-items:start;margin:16px 0}
+#installGuide .steps li::before{content:counter(step);border-radius:50%;background:#e0ebca;color:#385226;font-weight:800;text-align:center;line-height:30px}
+#installGuide .steps strong{display:block;font-weight:750;margin:3px 0}
+#installGuide .steps span{font-size:14px;line-height:1.42;color:#73533e}
+#installGuide .steps svg{vertical-align:-4px}
+#installGuide .more{color:#43602f;min-height:44px;text-decoration:underline;font-size:14px;width:100%}
+#installGuide #setupHint{margin:16px 0 8px}
+#installGuide #setupHint button{margin-top:8px}
 @media(max-width:350px),(max-height:520px){#installGuide{padding:14px;font-size:14px}#installGuide h2{font-size:20px}#installGuide .choices{margin:10px 0}}
 @media(max-width:350px){#installGuide .choices button{font-size:13px}#installGuide .intro{gap:7px}#installGuide .intro img{width:46px;height:46px}#installGuide h2{font-size:18px}}
 </style>
@@ -4492,13 +4501,30 @@ three/build/three.module.js:
   <button id="claudeChoice" aria-controls="claudeGuide" aria-pressed="false">Claude</button>
  </div>
  <section id="safariGuide">
-  <p>One tap on Cookie’s icon opens her meadow. No sign-in or download needed.</p>
-  <ol>
-   <li>In Safari, tap <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 9H4v13h16V9h-4M12 15V2m-5 5 5-5 5 5"/></svg> <b>Share</b>. If it’s hidden, open the page menu by the address bar first.</li>
-   <li>Scroll down and tap <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M12 6v12M6 12h12"/></svg> <b>Add to Home Screen</b>.</li>
-   <li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li>
+  <div id="setupHint" hidden>
+   <p>Open this link in Safari on your iPhone to follow along.</p>
+   <button id="copySetup" class="little">Copy setup link</button>
+   <textarea hidden id="setupURL" readonly rows="2" aria-label="Setup link">https://ivan2000w.github.io/cookie/#setup</textarea>
+  </div>
+  <p id="setupIntro">Add Cookie’s picture as an app icon. One tap opens the game. No sign-in or extra app needed.</p>
+  <ol class="steps">
+   <li><div><strong>Tap <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 9H4v13h16V9h-4M12 15V2m-5 5 5-5 5 5"/></svg> Share in Safari</strong><span>If Share is hidden, open the page menu beside the address bar first.</span></div></li>
+   <li><div><strong>Tap <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M12 6v12M6 12h12"/></svg> Add to Home Screen</strong><span>Scroll down in the Share menu to find it.</span></div></li>
+   <li><div><strong>Confirm with Add</strong><span>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</span></div></li>
+   <li><div><strong>Tap Cookie’s picture</strong><span>Go to your Home Screen and tap her new icon to play.</span></div></li>
   </ol>
   <details><summary>Can’t find Add to Home Screen?</summary><p>Scroll to the bottom of the Share menu, tap <b>Edit Actions</b> and add <b>Add to Home Screen</b>. Tap <b>Done</b> and try again.</p></details>
+  <details id="nativeGuide"><summary>How do I add the full-size widget?</summary>
+   <p>Safari adds a Home Screen icon. Cookie’s own widget comes with her native iPhone app, which isn’t available on the App Store or TestFlight yet.</p>
+   <p><b>If you already installed the iPhone app</b></p>
+   <ol>
+    <li>Open Cookie once, then go to your Home Screen.</li>
+    <li>Hold an empty spot and tap <b>Edit → Add Widget</b>.</li>
+    <li>Search for <b>Cookie</b>. Swipe to your preferred size and tap <b>Add Widget</b>, then <b>Done</b>.</li>
+    <li>Tap Cookie to play or the leaf to give her parsley.</li>
+   </ol>
+   <button id="widgetOptions" class="little">Other widget options</button>
+  </details>
  </section>
  <div class="poses" id="cookiePoses" hidden>
   <img src="./morning.jpg" loading="lazy" alt="Cookie eating parsley"><img src="./loaf.jpg" loading="lazy" alt="Cookie loafing"><img src="./flower.jpg" loading="lazy" alt="Cookie with a flower"><img src="./dream.jpg" loading="lazy" alt="Cookie asleep">
@@ -4578,7 +4604,13 @@ If supported, open https://ivan2000w.github.io/cookie/ when tapped. If images ar
   for(const store of stores)try{if(window[store].getItem(key))return true}catch{}
   return false
  }
- function show(method){
+ function show(method,simple=false){
+  guide.querySelector('.choices').hidden=simple
+  el('setupHint').hidden=!simple||installed||(ios&&inSafari)
+  el('setupURL').hidden=true
+  el('copySetup').textContent='Copy setup link'
+  el('setupIntro').textContent=installed?'You opened Cookie from your Home Screen. Her icon is already set up.':'Add Cookie’s picture as an app icon. One tap opens the game. No sign-in or extra app needed.'
+  el('safariGuide').querySelector('.steps').hidden=installed
   for(const name of Object.values(methods)){
    el(name+'Guide').hidden=name!==method
    el(name+'Choice').setAttribute('aria-pressed',String(name===method))
@@ -4604,13 +4636,15 @@ If supported, open https://ivan2000w.github.io/cookie/ when tapped. If images ar
    if(guide.open)guide.close()
    return true
   }
-  if(!methods[location.hash])return false
-  show(methods[location.hash])
+  if(location.hash==='#setup')show('safari',true)
+  else if(methods[location.hash])show(methods[location.hash])
+  else return false
   try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
   return true
  }
  for(const name of Object.values(methods))el(name+'Choice').onclick=()=>show(name)
  el('showInstall').onclick=()=>show('safari')
+ el('widgetOptions').onclick=()=>show('free')
  el('hideGuide').onclick=el('playCookie').onclick=()=>guide.close()
  guide.addEventListener('keydown',e=>e.stopPropagation())
  guide.onclick=e=>{
@@ -4632,6 +4666,7 @@ If supported, open https://ivan2000w.github.io/cookie/ when tapped. If images ar
   }
  }
  copy.onclick=()=>copyField(copy,prompt,'Copied! Paste in Claude')
+ el('copySetup').onclick=()=>copyField(el('copySetup'),el('setupURL'),'Setup link copied')
  copyLink.onclick=()=>copyField(copyLink,link,'Copied! Paste in Glimpse 2')
  // Prepare files before the tap so Safari can open the share sheet immediately.
  const share=el('sharePoses'),photos=el('photosGuide'),save=el('savePoses')
