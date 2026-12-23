@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaea">
+<link rel="icon" href="./icon.png">
+<title>Cookie on your Home Screen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:480px;padding:max(29px,env(safe-area-inset-top)) 23px max(32px,env(safe-area-inset-bottom));background:#fffaea;color:#543525;font:16px/1.45 system-ui}
+img{display:block;width:151px;border-radius:33px;box-shadow:0 4px 16px #41290935;margin:12px auto 24px}
+h1{font:700 29px/1.1 Georgia;text-align:center;letter-spacing:-.6px}
+a{color:#456238;font-weight:650}
+ol{padding-left:24px}
+li{padding:4px 0 6px 5px}
+li::marker{color:#7b4b2d;font-weight:700}
+#download,button{width:100%;display:block;padding:13px 10px;text-align:center;text-decoration:none;border-radius:17px;font:650 16px system-ui}
+#download{color:white;background:#466838}
+button{border:0;background:#eee4cb;color:#4c3725}
+summary{font-weight:600;cursor:pointer}
+details,footer{margin-top:23px}
+footer{font-size:14px;color:#6c594a}
+</style>
+<a href="./">Visit Cookie</a>
+<img src="./morning.jpg" width="151" height="151" alt="Cookie nibbling parsley in the meadow">
+<h1>Cookie on your Home Screen</h1>
+<p>For the simplest setup, open <a href="./">Cookie</a> in Safari and choose <b>Share → Add to Home Screen</b>. Turn on <b>Open as Web App</b> and tap <b>Add</b>.</p>
+<h2>Optional photo widget</h2>
+<ol>
+<li>Install <a href="https://apps.apple.com/app/id1405459188">Scriptable</a> and open it once.</li>
+<li>Download the widget below. Open <b>Cookie.scriptable</b> from Downloads in Scriptable and add the script.</li>
+<li>Touch and hold the Home Screen. Select <b>Edit → Add Widget → Scriptable</b> and choose the small square.</li>
+<li>Hold the widget, tap <b>Edit Widget</b> and select <b>Cookie</b> under Script.</li>
+</ol>
+<a id="download" href="./Cookie.scriptable" download="Cookie.scriptable">Download Cookie widget</a>
+<details><summary>Having trouble importing?</summary>
+<p>Copy the script below. In Scriptable, tap +, paste, name the script Cookie and tap Done.</p>
+<button id="copy" disabled>Loading script…</button>
+</details>
+<footer>Cookie’s picture changes with the time of day when iOS refreshes the widget. Tap it to open the game in your browser. Safari and the Home Screen app may keep separate saves. Use the same one for each visit.</footer>
+<script>
+const button=document.querySelector('#copy')
+fetch('./Cookie.scriptable').then(r=>r.json()).then(({script})=>{
+ button.textContent='Copy widget script'
+ button.disabled=false
+ button.onclick=async()=>{
+  try{await navigator.clipboard.writeText(script);button.textContent='Copied'}
+  catch{
+   const area=document.createElement('textarea')
+   area.value=script;button.replaceWith(area);area.focus();area.select()
+  }
+ }
+}).catch(()=>button.textContent='Reconnect and reload to copy')
+</script>
+</html>

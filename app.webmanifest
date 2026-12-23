@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Cookie",
+  "short_name": "Cookie",
+  "description": "Visit Cookie in Little Meadow",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9d297",
+  "theme_color": "#f9d297",
+  "icons": [{"src": "./icon.png","sizes": "512x512","type":"image/png","purpose":"any maskable"}]
+}

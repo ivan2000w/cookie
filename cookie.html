@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cookie</title>
+<style>
+body{margin:0;background:#faeaca}
+a{display:block;min-height:100vh;color:#533821;text-align:center;text-decoration:none}
+img{width:min(100vw,100vh);aspect-ratio:1;object-fit:cover;display:block;margin:auto}
+span{display:none}
+@media(min-aspect-ratio:1/1){a{display:grid;place-items:center}}
+@media(max-aspect-ratio:4/5){
+ span{display:inline-block;margin-top:5vh;font:600 17px system-ui;background:#486732;color:white;border-radius:18px;padding:13px 22px}
+}
+</style>
+<a href="./" aria-label="Play with Cookie">
+ <img alt="Cookie" id="portrait">
+ <noscript><style>#portrait{display:none}</style><img src="./morning.jpg" alt="Cookie eating parsley"></noscript>
+ <span>Play with Cookie</span>
+</a>
+<script>
+// Web widgets take snapshots. Pick the pose on load, even if the game has never run.
+function updatePortrait(){
+ const hour=new Date().getHours()
+ const pose=hour<6||hour>=22?'dream':hour<11?'morning':hour<15?'loaf':'flower'
+ const portrait=document.getElementById('portrait')
+ const path='./'+pose+'.jpg'
+ if(portrait.getAttribute('src')!==path){
+  portrait.alt={dream:'Cookie sleeping',morning:'Cookie eating parsley',loaf:'Cookie loafing',flower:'Cookie in the flowers'}[pose]
+  portrait.src=path
+ }
+}
+updatePortrait()
+addEventListener('pageshow',updatePortrait)
+document.addEventListener('visibilitychange',updatePortrait)
+setInterval(updatePortrait,60000)
+</script>
+</html>
