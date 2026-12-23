@@ -4475,7 +4475,7 @@ three/build/three.module.js:
 #installGuide .preview{display:block;text-align:center;padding:10px 0;font-size:14px}
 #installGuide .primary{display:block;width:100%;min-height:46px;background:#486732;color:white;border-radius:16px;margin-top:16px}
 #installGuide textarea{display:block;width:100%;font:400 16px var(--font);border-radius:9px;border:1px solid #b69771;padding:8px;margin-top:8px;user-select:text;-webkit-user-select:text}
-#installGuide #albumInstall{display:flex;align-items:center;justify-content:center;text-decoration:none;color:white}
+#installGuide a.primary{display:flex;align-items:center;justify-content:center;text-decoration:none;color:white}
 #installGuide .plain{display:block;width:100%;margin-top:6px;min-height:44px}
 @media(max-width:350px),(max-height:520px){#installGuide{padding:14px;font-size:14px}#installGuide h2{font-size:20px}#installGuide .choices{margin:10px 0}}
 @media(max-width:350px){#installGuide .choices button{font-size:13px}#installGuide .intro{gap:7px}#installGuide .intro img{width:46px;height:46px}#installGuide h2{font-size:18px}}
@@ -4504,6 +4504,17 @@ three/build/three.module.js:
   <img src="./morning.jpg" loading="lazy" alt="Cookie eating parsley"><img src="./loaf.jpg" loading="lazy" alt="Cookie loafing"><img src="./flower.jpg" loading="lazy" alt="Cookie with a flower"><img src="./dream.jpg" loading="lazy" alt="Cookie asleep">
  </div>
  <section id="freeGuide" hidden>
+  <h2>Tap to play</h2>
+  <p>Tap the bunny icon on Apple’s Shortcuts widget to open Cookie in your browser. No photo access or subscription needed.</p>
+  <a id="playInstall" class="primary" download href="./Play%20with%20Cookie.shortcut">Download shortcut</a>
+  <ol>
+   <li>Open <b>Play with Cookie</b> from Safari’s downloads. Tap <b>Add Shortcut</b>.</li>
+   <li>Hold an empty spot on your Home Screen. Tap <b>Edit → Add Widget → Shortcuts</b>. Add the small, single-shortcut widget.</li>
+   <li>Hold the new widget, tap <b>Edit Widget</b>, then tap the shortcut name and choose <b>Play with Cookie</b>.</li>
+  </ol>
+  <p>Already using the Photos widget? It still opens Photos. Add the Shortcuts widget separately to play.</p>
+  <details id="albumGuide"><summary>Show rotating portraits with Apple Photos</summary>
+  <div id="albumPreview"></div>
   <p><b>Beta</b> · Use Apple’s Shortcuts app to create an album with all four portraits. Then add Apple’s Photos widget.</p>
   <a id="albumInstall" class="primary" download href="./Cookie%20Album.shortcut">Get Cookie Album shortcut</a>
   <ol>
@@ -4513,6 +4524,12 @@ three/build/three.module.js:
    <li>Hold the widget, tap <b>Edit Widget</b> and choose the <b>Cookie</b> album.</li>
   </ol>
   <p>Photos picks the order and opens when tapped. Use the Safari icon to play.</p>
+  <details id="photosGuide"><summary>Set up Photos without the shortcut</summary>
+   <button class="little" id="sharePoses" hidden>Share four pictures</button>
+   <p id="savePoses">Hold each portrait above and choose <b>Save to Photos</b>.</p>
+   <p>Create a <b>Cookie</b> album in Photos with those pictures, then follow steps 3 and 4 above.</p>
+  </details>
+  </details>
   <details><summary>Prefer time-of-day poses? Use Glimpse 2</summary>
   <p>Cookie’s pose changes with the time of day as iOS refreshes the widget. No subscription needed.</p>
   <button class="primary" id="copyWidget" aria-live="polite">Copy widget link</button>
@@ -4523,11 +4540,6 @@ three/build/three.module.js:
    <li>Hold an empty spot on your Home Screen. Tap <b>Edit → Add Widget</b> and add the small <b>Glimpse 2</b> widget.</li>
    <li>Hold the widget, tap <b>Edit Widget</b> and choose <b>Cookie</b>. Pick a refresh interval.</li>
   </ol>
-  </details>
-  <details id="photosGuide"><summary>Set up Photos without the shortcut</summary>
-   <button class="little" id="sharePoses" hidden>Share four pictures</button>
-   <p id="savePoses">Hold each portrait above and choose <b>Save to Photos</b>.</p>
-   <p>Create a <b>Cookie</b> album in Photos with those pictures, then follow steps 3 and 4 above.</p>
   </details>
  </section>
  <section id="claudeGuide" hidden>
@@ -4568,7 +4580,10 @@ If supported, open https://ivan2000w.github.io/cookie/ when tapped. If images ar
    el(name+'Guide').hidden=name!==method
    el(name+'Choice').setAttribute('aria-pressed',String(name===method))
   }
-  el('cookiePoses').hidden=method==='safari'
+  const poses=el('cookiePoses')
+  poses.hidden=method==='safari'
+  if(method==='free')el('albumPreview').append(poses)
+  else el('claudeGuide').before(poses)
   el('playCookie').className=method==='safari'?'primary':'plain'
   el('playCookie').textContent=el('sheet').open?'Back to settings':'Play with Cookie'
   guide.querySelectorAll('details').forEach(d=>d.open=false)
@@ -4582,6 +4597,10 @@ If supported, open https://ivan2000w.github.io/cookie/ when tapped. If images ar
   guide.scrollTop=0
  }
  function linked(){
+  if(location.hash==='#play'){
+   if(guide.open)guide.close()
+   return true
+  }
   if(!methods[location.hash])return false
   show(methods[location.hash])
   try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
