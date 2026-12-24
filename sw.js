@@ -42,3 +42,18 @@ self.addEventListener('fetch',event=>{
   throw err
  }))
 })
+// Notes from Cookie. Safari can show them by itself; other browsers ask here.
+self.addEventListener('push',event=>{
+ let note={}
+ try{note=event.data.json().notification||{}}catch{}
+ event.waitUntil(self.registration.showNotification(note.title||'Cookie',{
+  body:note.body||'She just thought of you.',icon:'./icon.png',badge:'./icon.png',tag:'cookie',data:{url:key}
+ }))
+})
+self.addEventListener('notificationclick',event=>{
+ event.notification.close()
+ event.waitUntil((async()=>{
+  const open=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).find(c=>c.url.startsWith(key))
+  return open?open.focus():self.clients.openWindow(key)
+ })())
+})
