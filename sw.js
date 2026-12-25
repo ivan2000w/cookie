@@ -47,7 +47,7 @@ self.addEventListener('push',event=>{
  let note={}
  try{note=event.data.json().notification||{}}catch{}
  event.waitUntil(self.registration.showNotification(note.title||'Cookie',{
-  body:note.body||'She just thought of you.',icon:'./icon.png',badge:'./icon.png',tag:'cookie',data:{url:key}
+  body:note.body||'She just thought of you.',icon:'./icon.png',badge:'./icon.png',vibrate:/thump/i.test(note.body||'')?[130,140,170]:[60],tag:'cookie',data:{url:key}
  }))
 })
 self.addEventListener('notificationclick',event=>{
